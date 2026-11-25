@@ -1,5 +1,6 @@
 import json
 import logging
+from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -24,6 +25,13 @@ class OpenAITranscriptionProvider:
             raise TranscriptionError("provider_not_configured")
 
         boundary = "SalamaSphereTranscriptionBoundary"
+        # The provider uses the uploaded filename extension to identify the
+        # codec.  The old hard-coded name ("audio") caused valid WAV/M4A
+        # uploads to be rejected as an unknown format.
+        safe_name = Path(filename or "audio.wav").name
+        safe_name = safe_name.replace('"', "")
+        if not Path(safe_name).suffix:
+            safe_name += ".wav" if mime_type in {"audio/wav", "audio/x-wav"} else ".m4a"
         parts = []
         def field(name, value):
             parts.extend([
@@ -35,7 +43,7 @@ class OpenAITranscriptionProvider:
         if language:
             field("language", language)
         parts.extend([
-            f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio\"\r\nContent-Type: {mime_type}\r\n\r\n".encode(),
+            f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{safe_name}\"\r\nContent-Type: {mime_type}\r\n\r\n".encode(),
             audio_bytes,
             b"\r\n",
             f"--{boundary}--\r\n".encode(),

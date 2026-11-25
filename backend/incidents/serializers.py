@@ -84,12 +84,17 @@ class IncidentSerializer(serializers.ModelSerializer):
         allow_blank=True,
         max_length=5000,
     )
+    survivor_phone_number = serializers.CharField(
+        source="user.phone_number",
+        read_only=True,
+    )
 
     class Meta:
         model = Incident
         fields = [
             "id",
             "client_event_id",
+            "survivor_phone_number",
             "device_identifier",
             "device",
             "source",
@@ -253,11 +258,16 @@ class AuthorityIncidentSerializer(serializers.ModelSerializer):
 
     location_map_url = serializers.SerializerMethodField()
     audio_available = serializers.SerializerMethodField()
+    survivor_phone_number = serializers.CharField(
+        source="user.phone_number",
+        read_only=True,
+    )
 
     class Meta:
         model = Incident
         fields = [
             "id",
+            "survivor_phone_number",
             "source",
             "threat_level",
             "description",

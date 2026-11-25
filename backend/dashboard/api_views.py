@@ -51,6 +51,13 @@ class DashboardOverviewView(APIView):
                 "status": incident.status,
                 "source": incident.source,
                 "description": incident.description,
+                "survivor_phone_number": (
+                    incident.user.phone_number
+                    if (user.is_superuser or (
+                        user.role == User.Role.ADMIN and user.is_staff
+                    ) or incident.user_id == user.id)
+                    else None
+                ),
                 "is_sos": incident.is_sos,
                 "occurred_at": incident.occurred_at,
                 "received_at": incident.received_at,

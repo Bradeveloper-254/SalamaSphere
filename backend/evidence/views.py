@@ -47,6 +47,32 @@ from .transcription import OpenAITranscriptionProvider, TranscriptionError
 logger = logging.getLogger(__name__)
 
 
+def can_access_incident_evidence(user, incident):
+    """Return whether this user may view evidence for this incident.
+
+    Evidence is available to the survivor, staff administrators, and the
+    approved authority currently assigned to the case.  Keep this rule shared
+    by audio and generic-file endpoints so video and uploaded audio do not
+    accidentally use different authorization behaviour.
+    """
+    if not user.is_authenticated or not user.is_active:
+        return False
+    if incident.user_id == user.pk or (
+        incident.device is not None and incident.device.owner_id == user.pk
+    ):
+        return True
+    if user.is_superuser or (user.is_staff and getattr(user, "role", None) == "admin"):
+        return True
+    return (
+        getattr(user, "role", None) == "authority"
+        and getattr(user, "authority_status", None) == "approved"
+        and incident.authority_assignments.filter(
+            authority=user,
+            is_active=True,
+        ).exists()
+    )
+
+
 def audit_evidence_access(request, incident, action, outcome, evidence=None):
     request_id = (
         request.headers.get("X-Request-ID")
@@ -121,6 +147,12 @@ class EvidenceUploadView(APIView):
 
     def get(self, request, incident_id):
         incident = self.get_incident(request, incident_id)
+        if incident is None:
+            candidate = Incident.objects.filter(pk=incident_id).first()
+            if candidate is not None and can_access_incident_evidence(
+                request.user, candidate
+            ):
+                incident = candidate
         if incident is None:
             denied_incident = Incident.objects.filter(pk=incident_id).first()
             if denied_incident is not None:
@@ -304,29 +336,7 @@ class EvidenceAudioView(EvidenceUploadView):
         if incident is None:
             return None
 
-        owns_incident = (
-            incident.user_id == user.pk
-            or incident.device is not None
-            and incident.device.owner_id == user.pk
-        )
-        is_admin = user.is_active and (
-            user.is_superuser
-            or user.is_staff and getattr(user, "role", None) == "admin"
-        )
-        is_assigned_authority = (
-            user.is_active
-            and getattr(user, "role", None) == "authority"
-            and getattr(user, "authority_status", None) == "approved"
-            and incident.authority_assignments.filter(
-                authority=user,
-                is_active=True,
-            ).exists()
-        )
-        return (
-            incident
-            if owns_incident or is_admin or is_assigned_authority
-            else None
-        )
+        return incident if can_access_incident_evidence(user, incident) else None
 
     def get(self, request, incident_id):
         incident = self._get_incident(request, incident_id)
@@ -731,15 +741,13 @@ class EvidenceFileView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request, evidence_id):
-        evidence = Evidence.objects.filter(
+        evidence = Evidence.objects.select_related("incident", "incident__device").filter(
             id=evidence_id,
-            incident__user=request.user,
         ).first()
-        if evidence is None:
-            evidence = Evidence.objects.filter(
-                id=evidence_id,
-                incident__device__owner=request.user,
-            ).first()
+        if evidence is not None and not can_access_incident_evidence(
+            request.user, evidence.incident
+        ):
+            evidence = None
         if evidence is None:
             candidate = Evidence.objects.filter(pk=evidence_id).select_related(
                 "incident"
@@ -807,10 +815,13 @@ class EvidenceTranscriptionView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request, evidence_id):
-        evidence = Evidence.objects.filter(pk=evidence_id).filter(
-            Q(incident__user=request.user)
-            | Q(incident__device__owner=request.user)
+        evidence = Evidence.objects.select_related("incident", "incident__device").filter(
+            pk=evidence_id
         ).first()
+        if evidence is not None and not can_access_incident_evidence(
+            request.user, evidence.incident
+        ):
+            evidence = None
         if evidence is None:
             candidate = Evidence.objects.filter(pk=evidence_id).select_related(
                 "incident"
@@ -904,9 +915,10 @@ class EvidenceTranscriptionView(APIView):
 
 
 def owned_transcript_evidence(user, evidence_id):
-    return Evidence.objects.filter(pk=evidence_id).filter(
-        Q(incident__user=user) | Q(incident__device__owner=user)
+    evidence = Evidence.objects.select_related("incident", "incident__device").filter(
+        pk=evidence_id
     ).first()
+    return evidence if evidence and can_access_incident_evidence(user, evidence.incident) else None
 
 
 class EvidenceTranscriptListView(APIView):
@@ -936,9 +948,13 @@ class EvidenceTranscriptReviewView(APIView):
     permission_classes = [IsAuthenticated]
 
     def put(self, request, transcript_id):
-        item = EvidenceTranscript.objects.filter(pk=transcript_id).filter(
-            Q(incident__user=request.user) | Q(incident__device__owner=request.user)
-        ).first()
+        item = EvidenceTranscript.objects.select_related(
+            "evidence", "incident", "incident__device"
+        ).filter(pk=transcript_id).first()
+        if item is not None and not can_access_incident_evidence(
+            request.user, item.incident
+        ):
+            item = None
         if item is None:
             return Response({"detail": "Transcript not found."}, status=404)
         text = request.data.get("transcript")

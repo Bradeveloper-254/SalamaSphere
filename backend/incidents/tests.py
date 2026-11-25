@@ -82,6 +82,10 @@ class IncidentAPITest(TestCase):
         )
         self.assertEqual(detail_response.status_code, 200)
         self.assertEqual(detail_response.data["id"], str(incident.id))
+        self.assertEqual(
+            detail_response.data["survivor_phone_number"],
+            survivor.phone_number,
+        )
 
         update_response = self.client.patch(
             reverse("incident-detail", kwargs={"id": incident.id}),

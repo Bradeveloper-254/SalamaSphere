@@ -290,6 +290,11 @@ void deleteRecording(const String& eventId);
 void markRecordingSent(const String& eventId);
 void trimSentFiles(int keep);
 String findPendingRecording();
+bool deferStaleTransferRequest(const String& requestedEventId);
+void publishStaleTransferRequestIgnored(
+  const String& requestedEventId,
+  const String& preferredEventId
+);
 
 ButtonAction pollButton(unsigned long& pressMs);
 SosMode interpretIdleGesture(ButtonAction action, unsigned long pressMs);
@@ -1510,7 +1515,7 @@ bool transferAudioFile(const String& eventId, uint32_t startOffset) {
 
   if (!SD.exists(filename.c_str())) {
 
-    publishTransferMessage("ERROR:FILE_NOT_FOUND");
+    publishTransferMessage(String("ERROR:FILE_NOT_FOUND:") + eventId);
 
     return false;
   }
@@ -1896,6 +1901,34 @@ String findPendingRecording() {
   return found;
 }
 
+// A phone can still have an older GET/RESUME queued when a just-finished SOS
+// enables auto-push.  Do not turn that stale command into a FILE_NOT_FOUND
+// error immediately before sending the new recording.
+bool deferStaleTransferRequest(const String& requestedEventId) {
+  if (!autoPushPending || !sdReady) {
+    return false;
+  }
+
+  String preferredEventId = findPendingRecording();
+  return preferredEventId.length() > 0 &&
+         requestedEventId != preferredEventId;
+}
+
+void publishStaleTransferRequestIgnored(
+  const String& requestedEventId,
+  const String& preferredEventId
+) {
+  publishTransferMessage(
+    String("STATUS:STALE_REQUEST_IGNORED:") +
+    requestedEventId + ":" + preferredEventId
+  );
+
+  Serial.print("Ignored stale transfer request for ");
+  Serial.print(requestedEventId);
+  Serial.print("; automatic transfer will send ");
+  Serial.println(preferredEventId);
+}
+
 // Keep only the newest `keep` transferred files to protect SD space.
 void trimSentFiles(int keep) {
 
@@ -2058,6 +2091,11 @@ void processPendingCommand() {
 
     eventId.trim();
 
+    if (deferStaleTransferRequest(eventId)) {
+      publishStaleTransferRequestIgnored(eventId, findPendingRecording());
+      return;
+    }
+
     transferAudioFile(eventId, 0);
 
     return;
@@ -2093,6 +2131,11 @@ void processPendingCommand() {
     }
 
     uint32_t offset = (uint32_t)strtoul(offsetText.c_str(), nullptr, 10);
+
+    if (deferStaleTransferRequest(eventId)) {
+      publishStaleTransferRequestIgnored(eventId, findPendingRecording());
+      return;
+    }
 
     transferAudioFile(eventId, offset);
 

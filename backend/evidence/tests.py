@@ -303,6 +303,7 @@ class IncidentEvidenceApiTests(TestCase):
         self.assertIsNone(language)
         body = urlopen.call_args.args[0].data
         self.assertNotIn(b"timestamp_granularities", body)
+        self.assertIn(b'filename="a.wav"', body)
 
     @patch("evidence.transcription.urlopen")
     @override_settings(OPENAI_API_KEY="test-key")
@@ -595,6 +596,52 @@ class IncidentEvidenceApiTests(TestCase):
                     b"".join(response.streaming_content),
                     b"audio-data",
                 )
+
+    def test_admin_and_assigned_authority_can_open_audio_and_video_evidence(self):
+        audio = self.client.post(
+            self.upload_url,
+            {
+                "file": SimpleUploadedFile("incident.wav", b"audio-data", content_type="audio/wav"),
+                "share_with": "authorities",
+            },
+            format="multipart",
+        )
+        video = self.client.post(
+            self.upload_url,
+            {
+                "file": SimpleUploadedFile("incident.mp4", b"video-data", content_type="video/mp4"),
+                "share_with": "authorities",
+            },
+            format="multipart",
+        )
+        self.assertEqual(audio.status_code, 201, audio.data)
+        self.assertEqual(video.status_code, 201, video.data)
+        admin = User.objects.create_user(
+            username="generic_evidence_admin",
+            email="generic_evidence_admin@example.test",
+            role=User.Role.ADMIN,
+            is_staff=True,
+        )
+        authority = User.objects.create_user(
+            username="generic_evidence_authority",
+            email="generic_evidence_authority@example.test",
+            role=User.Role.AUTHORITY,
+            authority_status=User.AuthorityStatus.APPROVED,
+        )
+        IncidentAssignment.objects.create(
+            incident=self.incident, authority=authority, assigned_by=admin,
+        )
+        for user in (admin, authority):
+            self.client.force_authenticate(user=user)
+            listing = self.client.get(self.upload_url)
+            self.assertEqual(listing.status_code, 200, listing.data)
+            self.assertEqual(len(listing.data), 2)
+            for item, expected in zip(listing.data, (b"audio-data", b"video-data")):
+                response = self.client.get(
+                    reverse("evidence-file", kwargs={"evidence_id": item["id"]}),
+                )
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(b"".join(response.streaming_content), expected)
 
     @patch("emergency_notifications.dispatcher.dispatch_incident_notifications")
     def test_audio_upload_does_not_retrigger_pending_notifications(
