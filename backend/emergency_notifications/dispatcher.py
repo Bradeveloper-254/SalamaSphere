@@ -51,7 +51,7 @@ def dispatch_incident_notifications(incident_id):
             })
 
             logger.info(
-                "SalamaSphere notification processed: "
+                "AI-GBVT notification processed: "
                 "id=%s channel=%s status=%s",
                 notification_id,
                 channel,

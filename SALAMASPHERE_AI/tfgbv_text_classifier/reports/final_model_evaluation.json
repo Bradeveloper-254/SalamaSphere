@@ -1,6 +1,6 @@
 {
   "evaluation_status": "completed_once_after_validation_selection",
-  "model_name": "SalamaSphere Kiswahili offensive-language baseline",
+  "model_name": "AI-GBVT Kiswahili offensive-language baseline",
   "model_version": "swahili-offensive-linear-svm-clean-v1",
   "artifact": "models/experiments/clean_word_char_linear_svm.joblib",
   "test_examples": 642,

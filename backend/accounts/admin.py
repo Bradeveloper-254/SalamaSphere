@@ -31,7 +31,7 @@ class CustomUserAdmin(UserAdmin):
 
     fieldsets = UserAdmin.fieldsets + (
         (
-            "SalamaSphere Information",
+            "AI-GBVT Information",
             {
                 "fields": (
                     "role",
@@ -45,7 +45,7 @@ class CustomUserAdmin(UserAdmin):
 
     add_fieldsets = UserAdmin.add_fieldsets + (
         (
-            "SalamaSphere Information",
+            "AI-GBVT Information",
             {
                 "fields": (
                     "email",

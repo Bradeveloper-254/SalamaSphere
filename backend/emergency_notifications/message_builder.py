@@ -36,7 +36,7 @@ def build_emergency_message(incident):
     name = incident.user.get_full_name().strip() or incident.user.username
 
     return (
-        "SALAMASPHERE EMERGENCY ALERT\n\n"
+        "AI-GBVT EMERGENCY ALERT\n\n"
         f"{name} has triggered an SOS emergency alert.\n\n"
         f"Time: {timestamp}\n"
         f"Location: {location}\n"

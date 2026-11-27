@@ -23,14 +23,14 @@ def generate_emergency_voice_announcement(incident, contact=None):
 
     if settings.AT_VOICE_TEST_ANNOUNCEMENT:
         return (
-            "Hello. This is a test automated voice call from SalamaSphere. "
-            "The SalamaSphere team is testing the automated emergency "
+            "Hello. This is a test automated voice call from AI-GBVT. "
+            "The AI-GBVT team is testing the automated emergency "
             "notification system. No emergency has been triggered. This is "
             "not a real emergency. Thank you for your time."
         )
 
     announcement = (
-        "This is an automated SalamaSphere emergency alert. "
+        "This is an automated AI-GBVT emergency alert. "
         "A person who listed you as a trusted contact needs help. "
         "Please contact them as soon as possible."
     )

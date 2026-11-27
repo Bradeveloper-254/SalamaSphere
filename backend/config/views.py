@@ -12,12 +12,12 @@ def health_check(request):
         return JsonResponse({
             "status": "healthy",
             "database": "connected",
-            "service": "SalamaSphere API",
+            "service": "AI-GBVT API",
         })
 
     except Exception:
         return JsonResponse({
             "status": "degraded",
             "database": "unavailable",
-            "service": "SalamaSphere API",
+            "service": "AI-GBVT API",
         }, status=503)

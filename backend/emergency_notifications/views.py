@@ -58,12 +58,12 @@ class AfricasTalkingVoiceControlView(AfricasTalkingCallbackBase):
         if active in {"1", "true", "yes", "active"}:
             announcement = (
                 "Hello. This is a test automated voice call from "
-                "SalamaSphere. The SalamaSphere team is testing the "
+                "AI-GBVT. The AI-GBVT team is testing the "
                 "automated emergency notification system. No emergency "
                 "has been triggered. This is not a real emergency. "
                 "Thank you for your time."
                 if settings.AT_VOICE_TEST_ANNOUNCEMENT
-                else "This is an automated SalamaSphere emergency alert. "
+                else "This is an automated AI-GBVT emergency alert. "
                 "A person who listed you as a trusted contact needs help. "
                 "Please contact them as soon as possible or try reaching out to them if you can. you can also check your sms messages for more information."
                 "sms messages has location information and other details."

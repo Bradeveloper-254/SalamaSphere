@@ -1,11 +1,10 @@
-# SalamaSphere
+# AI-GBVT
 
 ### A Decentralised, Offline-First Incident Logging
 ### and AI Evidence Vault for TFGBV Survivors
 
 ## Overview
-
-SalamaSphere is a proposed safety and evidence-preservation
+AI-GBVT is a proposed safety and evidence-preservation
 system designed to support survivors of technology-
 facilitated gender-based violence.
 
@@ -19,7 +18,7 @@ Survivors may be unable to access their phones during
 dangerous situations, while digital evidence can be
 lost, altered, or difficult to preserve.
 
-SalamaSphere aims to provide a discreet method of
+AI-GBVT aims to provide a discreet method of
 initiating incidents, recording evidence when configured,
 preserving incident records, and notifying authorized
 contacts.

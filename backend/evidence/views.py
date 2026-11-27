@@ -475,11 +475,11 @@ class EmergencyIncidentLinkView(APIView):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>SalamaSphere emergency incident</title>
+<title>AI-GBVT emergency incident</title>
 </head>
 <body>
 <main>
-<h1>SalamaSphere emergency incident</h1>
+<h1>AI-GBVT emergency incident</h1>
 <p>{username} may be in danger or under threat. Please help them as soon as possible.</p>
 <p>{location_html}</p>
 <h2>Recorded audio</h2>

@@ -53,14 +53,14 @@ class MockVoiceProvider:
         mock_call_id = f"MOCK-{uuid.uuid4()}"
 
         logger.info(
-            "SALAMASPHERE MOCK VOICE CALL: "
+            "AI-GBVT MOCK VOICE CALL: "
             "notification=%s recipient_suffix=%s call_id=%s",
             notification_id,
             phone_number[-4:],
             mock_call_id,
         )
 
-        print("\n=== SALAMASPHERE SIMULATED VOICE CALL ===")
+        print("\n=== AI-GBVT SIMULATED VOICE CALL ===")
         print(f"Notification ID: {notification_id}")
         print(f"Recipient ending: ****{phone_number[-4:]}")
         print(f"Simulated call ID: {mock_call_id}")

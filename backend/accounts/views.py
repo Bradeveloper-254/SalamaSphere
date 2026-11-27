@@ -41,9 +41,9 @@ class RegistrationView(APIView):
         if user.role == user.Role.SURVIVOR:
             create_system_notification(
                 recipient=user,
-                title="Welcome to SalamaSphere",
+                title="Welcome to AI-GBVT",
                 message=(
-                    "SalamaSphere helps you share incidents and evidence "
+                    "AI-GBVT helps you share incidents and evidence "
                     "with designated authorities, keep trusted contacts "
                     "informed during SOS events, and follow case updates. "
                     "Add trusted contacts, keep your location available "
@@ -131,7 +131,7 @@ class LoginView(APIView):
         except Exception:
             # Never log passwords, usernames, or authentication tokens.
             logger.exception(
-                "SalamaSphere LoginView encountered an unexpected error."
+                "AI-GBVT LoginView encountered an unexpected error."
             )
 
             return Response(
@@ -185,14 +185,14 @@ class PasswordResetRequestView(APIView):
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             token = default_token_generator.make_token(user)
 
-            subject = "SalamaSphere password reset"
+            subject = "AI-GBVT password reset"
             message = (
                 f"Hello {user.get_username()},\n\n"
                 "A password reset was requested for your "
-                "SalamaSphere account.\n\n"
+                "AI-GBVT account.\n\n"
                 f"Reset user ID: {uid}\n"
                 f"Reset token: {token}\n\n"
-                "Open SalamaSphere, choose Forgot Password, "
+                "Open AI-GBVT, choose Forgot Password, "
                 "and enter the user ID and token above on the "
                 "password reset confirmation page.\n\n"
                 "If you did not request this, you can ignore "

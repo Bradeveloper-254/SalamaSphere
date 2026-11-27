@@ -12,7 +12,7 @@ DATA_DIR = BASE_DIR / "Data" / "processed"
 MODEL_DIR = BASE_DIR / "models"
 REPORT_DIR = BASE_DIR / "reports"
 
-MODEL_PATH = MODEL_DIR / "salamasphere_swahili_baseline.joblib"
+MODEL_PATH = MODEL_DIR / "ai_gbv_swahili_baseline.joblib"
 THRESHOLD_PATH = REPORT_DIR / "threshold_experiment.json"
 
 df = pd.read_csv(DATA_DIR / "validation.csv")
@@ -47,7 +47,7 @@ df.loc[
 ] = "false_positive"
 
 print("=" * 60)
-print("SALAMASPHERE ERROR ANALYSIS")
+print("AI-GBVT ERROR ANALYSIS")
 print("=" * 60)
 
 print("\nConfusion matrix:")

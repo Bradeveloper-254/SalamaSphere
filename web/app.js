@@ -292,7 +292,7 @@ function renderScreen() {
     screen.innerHTML = `<div class="panel"><div class="section-head"><h2>${esc(tabLabel)}</h2><button class="action" id="refresh-dashboard">Refresh</button></div>
       <div class="feature-grid"><div class="card feature"><span class="feature-icon">${state.role === 'survivor' ? '▣' : state.role === 'authority' ? '✓' : '◉'}</span>
         <div><h3>${state.role === 'survivor' ? 'Protected records' : state.role === 'authority' ? 'Evidence integrity' : 'Operational controls'}</h3>
-        <p>Role-specific tools, status and privacy controls are connected to the SalamaSphere API.</p></div></div></div>
+        <p>Role-specific tools, status and privacy controls are connected to the AI-GBVT API.</p></div></div></div>
       </div><div class="panel"><div class="section-head"><h2>Relevant incident records</h2></div>${incidentRows()}</div>`;
     document.querySelector('#refresh-dashboard').onclick = load;
   }
