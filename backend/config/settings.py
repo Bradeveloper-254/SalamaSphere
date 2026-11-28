@@ -189,6 +189,7 @@ REST_FRAMEWORK = {
         "rest_framework.renderers.BrowsableAPIRenderer",
     ],
     "DEFAULT_THROTTLE_RATES": {
+        "anon": "100/day",
         "incident_location_write": "30/minute",
     },
 }
