@@ -62,7 +62,6 @@ def queue_voice_notifications(incident):
     contacts = TrustedContact.objects.filter(
         user=incident.user,
         is_active=True,
-        receive_voice_calls=True,
         voice_consent_withdrawn_at__isnull=True,
     )
 
@@ -116,7 +115,6 @@ def process_voice_notification(notification_id, provider=None):
         contact = notification.recipient
         if (
             not contact.is_active
-            or not contact.receive_voice_calls
             or contact.voice_consent_withdrawn_at is not None
             or contact.user_id != notification.incident.user_id
         ):
