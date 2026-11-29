@@ -4,7 +4,10 @@ from hashlib import sha256
 import secrets
 
 from django.contrib.auth import get_user_model
+import logging
+
 from django.db import IntegrityError, transaction
+logger = logging.getLogger(__name__)
 from django.db.models import Q
 from django.utils import timezone
 from math import asin, cos, radians, sin, sqrt
@@ -298,6 +301,10 @@ class IncidentListCreateView(generics.ListCreateAPIView):
                 queued_notifications = queue_emergency_notifications(incident)
                 queued_voice_notifications = queue_voice_notifications(
                     incident
+                )
+                logger.info(
+                    "VOICE: Notifications queued: %s",
+                    len(queued_voice_notifications),
                 )
                 if queued_notifications or queued_voice_notifications:
                     transaction.on_commit(

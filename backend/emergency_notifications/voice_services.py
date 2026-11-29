@@ -53,6 +53,8 @@ def queue_voice_notifications(incident):
     if not isinstance(incident, Incident):
         raise TypeError("A valid Incident instance is required.")
 
+    logger.info("VOICE: Starting dispatch")
+
     if (
         not incident.is_sos
         and incident.source != Incident.IncidentSource.WEARABLE
@@ -65,6 +67,8 @@ def queue_voice_notifications(incident):
         voice_consent_withdrawn_at__isnull=True,
     )
 
+    logger.info("VOICE: Active contacts found: %s", len(contacts))
+
     queued = []
     for contact in contacts:
         notification, created = EmergencyNotification.objects.get_or_create(
@@ -76,6 +80,7 @@ def queue_voice_notifications(incident):
         if created:
             queued.append(notification)
 
+    logger.info("VOICE: Notifications queued: %s", len(queued))
     return queued
 
 
@@ -149,6 +154,7 @@ def process_voice_notification(notification_id, provider=None):
     )
 
     try:
+        logger.info("VOICE: Executing provider request")
         provider = provider or get_voice_provider()
         announcement = generate_emergency_voice_announcement(
             notification.incident,
@@ -159,7 +165,9 @@ def process_voice_notification(notification_id, provider=None):
             announcement,
             str(notification.pk),
         )
+        logger.info("VOICE: Provider response status=%s", getattr(result, "provider_status", result))
     except VoiceProviderConfigurationError as error:
+        logger.exception("VOICE: Provider dispatch failed")
         EmergencyNotification.objects.filter(
             pk=claimed_id,
             status=EmergencyNotification.Status.PROCESSING,
@@ -173,10 +181,7 @@ def process_voice_notification(notification_id, provider=None):
         )
         return EmergencyNotification.objects.get(pk=claimed_id)
     except Exception:
-        logger.exception(
-            "Voice provider outcome is unknown for notification %s",
-            claimed_id,
-        )
+        logger.exception("VOICE: Provider dispatch failed")
         EmergencyNotification.objects.filter(
             pk=claimed_id,
             status=EmergencyNotification.Status.PROCESSING,
