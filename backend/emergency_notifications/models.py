@@ -1,10 +1,5 @@
 from django.db import models
-
 import uuid
-
-from django.conf import settings
-from django.db import models
-
 
 class EmergencyNotification(models.Model):
 

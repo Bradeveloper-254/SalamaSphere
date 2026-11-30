@@ -273,7 +273,7 @@ MOBILESASA_SENDER_ID = env(
 
 AT_VOICE_MODE = env(
     "AT_VOICE_MODE",
-    default="mock",
+    default="africastalking",
 ).lower()
 AT_VOICE_TEST_ANNOUNCEMENT = env.bool(
     "AT_VOICE_TEST_ANNOUNCEMENT",
@@ -328,3 +328,17 @@ EMERGENCY_NOTIFICATION_PROCESSING_TIMEOUT_MINUTES = env.int(
     "EMERGENCY_NOTIFICATION_PROCESSING_TIMEOUT_MINUTES",
     default=10,
 )
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+        },
+    },
+    "root": {
+        "handlers": ["console"],
+        "level": "INFO",
+    },
+}
